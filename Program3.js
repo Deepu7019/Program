@@ -1,30 +1,75 @@
-mkdir program-3
-cd program-3
+resume.js
+import React from 'react';
+class Education extends React.Component {
+  render() {
+    return (
+      <div>
+        <h3>Education</h3>
+        <p>BCA - ABC College</p>
+        <p>PUC - XYZ College</p>
+      </div>
+    );
+  }
+}
+function Person() {
+  return (
+    <div>
+      <h3>Personal Details</h3>
+      <p>Name: Kavya</p>
+      <p>Address: Bengaluru</p>
+      <p>Phone: 1234567890</p>
+      <p>Email: kavya@gmail.com</p>
+    </div>
+  );
+}
+export default function Resume() {
+  return (
+    <div>
+      <h1>My Resume</h1>
+      <Person />
+      <Education />
+      <h3>Skills</h3>
+      <p>HTML, CSS, JavaScript, React</p>
+    </div>
+  );
+}
 
-nano Dockerfile
+app.js
+import React from 'react';
+import Resume from './ResumeCreate/Resume';
+import './App.css';
 
-FROM python:latest
-WORKDIR /app
-COPY requirement.txt .
-RUN pip install --no-cache-dir -r requirement.txt 
-COPY . .
-EXPOSE 5000
-CMD ["python","app.py"]
+function App() {
+  return <Resume />;
+}
 
+export default App;
 
- nano app.py
- 
- from flask import Flask
-app=Flask(__name__)
-@app.route("/")
-def home():
-   return  "helloo form nkdwefiw" 
-if __name__ == '__main__':
-   app.run(host="0.0.0.0",port=5000)
+app.css
 
-nano requirement.txt
+body {
+  font-family: Arial;
+  background: #eee;
+}
 
-Flask==2.3.3
+div {
+  margin: 10px;
+}
 
-sudo docker build -t program-3 .
-sudo docker run -d -p 5000:5000 --name kavya program-3
+#root {
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+}
+
+h1, h3 {
+  color: darkblue;
+  text-align: center;
+}
+
+p {
+  padding: 5px;
+}
+ npm start
