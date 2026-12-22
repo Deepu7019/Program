@@ -1,47 +1,55 @@
-PROGRAM 2
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Information</title>
+</head>
+<body>
+    <h2>Student Information Form</h2>
 
-npm init -y
-npm install express 
+    <form action="/get" method="get">
+        <h3>GET Method</h3>
+        Name: <input name="name" required><br><br>
+        Branch: <input name="branch" required><br><br>
+        Semester: <input name="semester" required><br><br>
+        <button>Submit GET</button>
+    </form>
 
-#DOCKERFILE
-FROM node:20-alpine AS builder
+    <hr>
 
-WORKDIR /app
+    <form action="/post" method="post">
+        <h3>POST Method</h3>
+        Name: <input name="name" required><br><br>
+        Branch: <input name="branch" required><br><br>
+        Semester: <input name="semester" required><br><br>
+        <button>Submit POST</button>
+    </form>
+</body>
+</html>
 
-COPY package*.json ./
+server.js
 
-RUN npm install
+const express = require('express');
+const app = express();
+const port=4000;
 
-COPY . .
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(__dirname));
 
+function display(req, res, method) {
+    const { name, branch, semester } = req.method === 'GET'
+        ? req.query : req.body;
 
-FROM node:20-alpine AS production
+    res.send(`
+        <h2>Student Information (${method})</h2>
+        <p>Name: <b>${name}</b></p>
+        <p>Branch: <u>${branch}</u></p>
+        <p>Semester: ${semester}</p>
+        <a href="/">Go Back</a>
+    `);
+}
 
-WORKDIR /app
+app.get('/get', (req, res) => display(req, res, 'GET'));
 
-COPY --from=builder /app/package.json ./
-COPY --from=builder /app/package-lock.json ./
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/src ./src
+app.post('/post', (req, res) => display(req, res, 'POST'));
 
-EXPOSE 3001
-
-CMD ["node", "src/index.js"]
-
-
-#SRC/INDEX.JS                                             
-const express=require('express');
-const app=express();
-const PORT=3001;
-
-app.get('/',(req,res) => {
-res.send('Hello from Vruttika node');
-});
-
-app.listen(PORT,() => {
-console.log('Server running at port 3001');
-});
-
-
-docker build -t prog2 .
-docker run -d -p 3001:3001 prog2
+app.listen(4000, () => console.log('Server running on port 4000'));
