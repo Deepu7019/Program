@@ -1,35 +1,68 @@
-minikube delete --all --purge
-minikube start --driver=docker --force
-minikube status
+sudo docker pull mongo:8
+sudo docker run -d --name mongodb -p 27017:27017 mongo:8
+sudo docker exec -it mongodb mongosh
+use companyDB
+db.employees.insertMany([
+{
+ employee_id:101, name:"Sonia Rao",
+ department:"Engineering", salary:95000,
+ hire_date:new Date("2023-01-15"),
+ performance_score:4.5, status:"Active"
+},
+{
+ employee_id:102, name:"Rajesh Kumar",
+ department:"HR", salary:68000,
+ hire_date:new Date("2024-03-22"),
+ performance_score:4.1, status:"Active"
+},
+{
+ employee_id:103, name:"Arjun Singh",
+ department:"Engineering", salary:120000,
+ hire_date:new Date("2022-06-01"),
+ performance_score:4.8, status:"Active"
+},
+{
+ employee_id:104, name:"Priya Mehta",
+ department:"Sales", salary:85000,
+ hire_date:new Date("2023-11-10"),
+ performance_score:4.2, status:"Active"
+},
+{
+ employee_id:105, name:"Vikram Reddy",
+ department:"Sales", salary:85000,
+ hire_date:new Date("2024-08-01"),
+ status:"On Leave"
+}
+]);
 
-nano nginx-deployment.yaml
-apiVersion: apps/v1
-kind: Deployment
+db.employees.find({
+ salary: { $gt: 90000, $lte: 120000 }
+});
 
-metadata:
-  name: nginx-deployment
+db.employees.find({
+ department: { $in: ["HR", "Sales"] }
+});
 
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: nginx
+db.employees.find({
+ status: { $ne: "On Leave" }
+});
 
-  template:
-    metadata:
-      labels:
-        app: nginx
+db.employees.find({
+ $and: [
+  { department: "Engineering" },
+  { performance_score: { $gte: 4.5 } }
+ ]
+});
 
-    spec:
-      containers:
-        - name: nginx
-          image: nginx:latest
-          ports:
-            - containerPort: 80
+db.employees.find({
+ $or: [
+  { department: "HR" },
+  { salary: { $gt: 100000 } }
+ ]
+});
 
-kubectl apply -f nginx-deployment.yaml
-kubectl get deployments
-kubectl get pods
-kubectl expose deployment nginx-deployment --type=NodePort --port=80
-kubectl get service
-minikube service nginx-deployment
+db.employees.find({
+ status: "Active",
+ department: { $in: ["Engineering", "Sales"] },
+ hire_date: { $lt: new Date("2024-01-01") }
+});
