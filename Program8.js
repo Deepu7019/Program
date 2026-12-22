@@ -1,62 +1,51 @@
-minikube start --driver=docker --force
-kubectl get nodes
+sudo docker pull mongo:8
+sudo docker run -d --name mongodb -p 27017:27017 mongo:8
+sudo docker exec -it mongodb mongosh
+use catalogDB
+db.catalog.insertMany([
+{
+ item_id:"A001",
+ name:"Classic Leather Backpack",
+ description:"Durable leather backpack with multiple compartments",
+ tags:["leather","backpack","travel"],
+ price:120, in_stock:true
+},
+{
+ item_id:"A002",
+ name:"Ergonomic Office Chair",
+ description:"Adjustable office chair with lumbar support",
+ tags:["office","chair","comfort"],
+ price:280, in_stock:false
+},
+{
+ item_id:"A003",
+ name:"Durable Cotton T-Shirt",
+ description:"Soft and durable eco-friendly cotton t-shirt",
+ tags:["cotton","tshirt","organic"],
+ price:25, in_stock:true
+}
+]);
 
-nano server.js
-const http = require("http");
-
-const port = 3000;
-
-const server = http.createServer((req, res) => {
-    res.end("Hello from Node.js running inside Kubernetes!");
+db.catalog.createIndex({
+ name:"text",
+ description:"text",
+ tags:"text"
 });
 
-server.listen(port, () => {
-    console.log(`Server running at port ${port}`);
-});
+db.catalog.aggregate([
+ {
+  $match: {
+   $text: { $search: "durable backpack" }
+  }
+ },
+ {
+  $project: {
+   _id:0,
+   name:1,
+   price:1,
+   score: { $meta:"textScore" }
+  }
+ }
+]); 
 
-nano nodejs-configmap.yaml
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: nodejs-app-config
-data:
-  server.js: |
-    const http = require("http");
-    const port = 3000;
-
-    const server = http.createServer((req, res) => {
-        res.end("Hello from Node.js running inside Kubernetes!");
-    });
-
-    server.listen(port, () => {
-        console.log(`Server running at port ${port}`);
-    });
-    
-nano nodejs-pod.yaml
-apiVersion: v1
-kind: Pod
-metadata:
-  name: program-8
-  labels:
-    app: nodejs
-spec:
-  containers:
-    - name: nodejs
-      image: node:18
-      command: ["node", "/usr/src/app/server.js"]
-      ports:
-        - containerPort: 3000
-      volumeMounts:
-        - name: app-code
-          mountPath: /usr/src/app
-  volumes:
-    - name: app-code
-      configMap:
-        name: nodejs-app-config
-
-kubectl apply -f nodejs-configmap.yaml
-kubectl apply -f nodejs-pod.yaml
-kubectl get pods
-kubectl describe pod program-8
-kubectl logs program-8
-kubectl port-forward pod/program-8 4000:3000
+db.catalog.find().pretty()
