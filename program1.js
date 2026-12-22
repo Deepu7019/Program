@@ -1,40 +1,38 @@
-mkdir program-1
-cd program-1
+const express = require('express');
+const app = express();
+const port = 4000;
 
-nano Dockerfile
+app.use(express.json());
 
-FROM python:3.9-slim
-WORKDIR /app
-COPY requriments.txt .
-RUN pip install --no-cache-dir -r requriments.txt
-COPY . .
-ENV FLASK_APP=app.py
-ENV FLASK_RUN_HOST=0.0.0.0
-ENV FLASK_RUN_PORT=5000
-EXPOSE 5000
-CMD ["flask","run"]
+let books = [
+    { id: 1, title: 'Harry Potter', author: 'J.K. Rowling', price: 20 },
+    { id: 2, title: 'Wings of Fire', author: 'A.P.J. Abdul Kalam', price: 15 }
+];
 
-nano app.py
+app.get('/books', (req, res) => {
+    res.json(books);
+});
 
-from flask import Flask
-app = Flask(__name__)
-@app.route("/")
-def hello():
-   return "HELOO KAYA"
-if __name__ == "__main__":
-   app.run(host="0.0.0.0",port=5000)
+app.post('/books', (req, res) => {
+    books.push({ id: books.length + 1, ...req.body });
+    res.json(books);
+});
 
-nano requriments.txt
+app.put('/books/:id', (req, res) => {
+    let book = books.find(b => b.id == req.params.id);
+    if (book) {
+        Object.assign(book, req.body);
+        res.json(book);
+    } else {
+        res.send('Book not found');
+    }
+});
 
-flask
+app.delete('/books/:id', (req, res) => {
+    books = books.filter(b => b.id != req.params.id);
+    res.json({ message: 'Book deleted successfully', books });
+});
 
-sudo docker build -t program-1 .
-
-sudo docker run -d -p 5000:5000 --name flask-container program-1
-
-else 
-
-docker login
-
-docker pull python:3.9-slim
-then u build and run 
+app.listen(port, () => {
+    console.log(`Server running on http://localhost:${port}`);
+});
