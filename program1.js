@@ -9,30 +9,22 @@ let books = [
     { id: 2, title: 'Wings of Fire', author: 'A.P.J. Abdul Kalam', price: 15 }
 ];
 
-app.get('/books', (req, res) => {
-    res.json(books);
+app.post('/books', (req,res) => {
+    books.push(req.body);
+    res.send(books);
 });
 
-app.post('/books', (req, res) => {
-    books.push({ id: books.length + 1, ...req.body });
-    res.json(books);
+app.get('/books', (req,res) => res.send(books));
+
+app.put('/books/:id', (req,res) => {
+    let b = books.find(x => x.id == req.params.id);
+    if(b) Object.assign(b,req.body);
+    res.send(b || 'Book not found');
 });
 
-app.put('/books/:id', (req, res) => {
-    let book = books.find(b => b.id == req.params.id);
-    if (book) {
-        Object.assign(book, req.body);
-        res.json(book);
-    } else {
-        res.send('Book not found');
-    }
-});
-
-app.delete('/books/:id', (req, res) => {
+app.delete('/books/:id', (req,res) => {
     books = books.filter(b => b.id != req.params.id);
-    res.json({ message: 'Book deleted successfully', books });
+    res.send(books);
 });
 
-app.listen(port, () => {
-    console.log(`Server running on http://localhost:${port}`);
-});
+app.listen(4000, () => console.log('Server running on port 4000'));
