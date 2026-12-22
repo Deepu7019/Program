@@ -1,30 +1,45 @@
-nano Dockerfile
 
-FROM jenkins/jenkins:lts
-USER root
-RUN apt-get update && apt-get install -y docker.io
-USER jenkins
+import React, { Component } from 'react';
+class App extends Component {
+  state = { name: '', email: '', password: '' };
 
-nano docker-compose.yml
+  handleSubmit = (e) => {
+    e.preventDefault();
 
-version: '3.8'
-services:
-  jenkins:
-    build: .
-    image: program5-jenkins:latest
-    container_name: jenkins-ci
+    const { name, email, password } = this.state;
 
-    ports:
-      - "8080:8080"
-      - "50000:50000"
+    if (!/^[A-Za-z ]{3,}$/.test(name))
+      return alert('Enter valid name (minimum 3 letters)');
 
-    volumes:
-      - jenkins_home:/var/jenkins_home
-      - /var/run/docker.sock:/var/run/docker.sock
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      return alert('Invalid email');
 
-volumes:
-  jenkins_home:
-  
-sudo docker compose build
-docker compose up -d
-sudo docker exec jenkins-ci cat /var/jenkins_home/secrets/initialAdminPassword
+    if (!/^.{8,}$/.test(password))
+      return alert('Password must contain 8 characters');
+
+    alert('Registration Successful!');
+  };
+
+  render() {
+    return (
+      <div className="box">
+        <h2>Registration Form</h2>
+
+        <form onSubmit={this.handleSubmit}>
+          <input placeholder="Name" required
+            onChange={e => this.setState({name: e.target.value})} />
+
+          <input placeholder="Email" required
+            onChange={e => this.setState({email: e.target.value})} />
+
+          <input type="password" placeholder="Password" required
+            onChange={e => this.setState({password: e.target.value})} />
+
+          <button>Register</button>
+        </form>
+      </div>
+    );
+  }
+}
+
+export default App;
